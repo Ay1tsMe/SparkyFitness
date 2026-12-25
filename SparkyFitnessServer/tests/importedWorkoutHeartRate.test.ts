@@ -469,6 +469,8 @@ describe('attachHeartRateToImportedWorkouts', () => {
     ).mock.calls[0]!;
     expect(write[0]).toBe(userId);
     expect(write[1]).toBe('delegate-1');
+    // Its readings must be stored as taken too, as in the owner's own pass.
+    expect(write[11]).toMatchObject({ requireHeartRateSeries: true });
     const read = vi.mocked(getHealthMetricSamples).mock.calls[0]!;
     expect(read[0]).toBe(userId);
     expect(read[1]).toBe(userId);
@@ -612,7 +614,10 @@ describe('attachHeartRateToImportedWorkouts', () => {
     const calls = vi.mocked(
       exerciseEntryService.attachWatchTelemetryToExerciseEntry
     ).mock.calls;
-    expect(calls[0]![11]).toEqual({ onlyIfSessionHasNoHeartRate: true });
+    expect(calls[0]![11]).toEqual({
+      onlyIfSessionHasNoHeartRate: true,
+      requireHeartRateSeries: true,
+    });
     // The overlap the first one would have taken stays with the second.
     expect(calls[1]![3]).toHaveLength(14);
   });
